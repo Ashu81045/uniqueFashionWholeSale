@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { useT } from '../../i18n/I18nContext'
 import { useAuthStore } from '../../stores/authStore'
 import { Card } from '../../components/ui/Card'
@@ -6,9 +6,14 @@ import { LoginForm } from './components/LoginForm'
 
 export function LoginPage() {
   const t = useT()
+  const location = useLocation()
   const session = useAuthStore((s) => s.session)
 
-  if (session) return <Navigate to="/" replace />
+  const from = (location.state as any)?.from
+    ? `${(location.state as any).from.pathname || '/'}${(location.state as any).from.search || ''}${(location.state as any).from.hash || ''}`
+    : '/'
+
+  if (session) return <Navigate to={from} replace />
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center gap-8 overflow-hidden bg-gradient-to-b from-blue-950/40 via-slate-50 to-slate-50 px-4">

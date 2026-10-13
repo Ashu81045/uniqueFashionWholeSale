@@ -63,7 +63,7 @@ export function BillPreview({ data }: { data: BillPreviewData }) {
       {/* Mobile: stacked rows (no horizontal scroll). Desktop/tablet: grid "table". */}
       <div className="flex flex-col divide-y divide-slate-200 sm:hidden">
         {data.items.map((item, i) => (
-          <div key={i} className="flex items-center justify-between gap-2 py-1.5">
+          <div key={`preview-m-${item.name}-${i}`} className="flex items-center justify-between gap-2 py-1.5">
             <div className="min-w-0">
               <p className="truncate text-slate-900">{item.name}</p>
               <p className="text-xs text-slate-500">
@@ -88,7 +88,7 @@ export function BillPreview({ data }: { data: BillPreviewData }) {
         </div>
         {data.items.map((item, i) => (
           <div
-            key={i}
+            key={`preview-d-${item.name}-${i}`}
             className={`grid ${ITEM_GRID_COLS} gap-x-2 border-b border-slate-200 py-1.5`}
           >
             <div className="truncate pr-2">{item.name}</div>

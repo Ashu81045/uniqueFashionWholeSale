@@ -50,7 +50,7 @@ export function LineItemsTable({
 
       <div className="flex flex-col gap-2 sm:hidden">
         {items.map((item, i) => (
-          <Card key={i} className="animate-fade-in p-3">
+          <Card key={(item as any)._id || `line-item-m-${i}`} className="animate-fade-in p-3">
             <div className="mb-2 flex items-center justify-between">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-950/50 text-xs font-semibold text-blue-400">
                 {i + 1}
@@ -113,7 +113,7 @@ export function LineItemsTable({
       <div className="hidden flex-col gap-2 sm:flex">
         {items.map((item, i) => (
           <div
-            key={i}
+            key={(item as any)._id || `line-item-d-${i}`}
             className="grid animate-fade-in grid-cols-[1fr_5rem_4rem_4rem_5rem_2.25rem] items-center gap-2"
           >
             <ProductNameInput

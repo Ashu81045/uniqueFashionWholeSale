@@ -103,7 +103,7 @@ export function A4BillLayout({ data, settings }: { data: BillPreviewData; settin
         </div>
         {data.items.map((item, i) => (
           <div
-            key={i}
+            key={`a4-item-${item.name}-${i}`}
             className={`grid ${ITEM_GRID_COLS} divide-x-2 divide-black font-semibold ${
               i === data.items.length - 1 ? '' : 'border-b-2 border-black'
             }`}

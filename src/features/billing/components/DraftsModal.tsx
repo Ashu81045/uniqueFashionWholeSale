@@ -196,7 +196,7 @@ export function DraftsModal({
                           <div className="mt-1 flex flex-wrap gap-1">
                             {validItems.slice(0, 3).map((item, idx) => (
                               <span
-                                key={idx}
+                                key={`draft-item-${idx}-${item.name}`}
                                 className="inline-block max-w-[130px] truncate rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-700"
                                 title={`${item.name} (Qty ${item.qty})`}
                               >

@@ -29,6 +29,7 @@ import { PaymentModeForm } from './components/PaymentModeForm'
 import { BillPreview, type BillPreviewData } from './components/BillPreview'
 import { DraftsModal } from './components/DraftsModal'
 import { saveBill } from './billService'
+import { adjustCustomerBalanceInCache } from '../customers/customerCache'
 import type { Customer } from '../../types/customer'
 import type { BillPaymentModeSplit, PaymentStatus } from '../../types/bill'
 import type { DraftBill } from '../../types/draftBill'
@@ -194,6 +195,9 @@ export function NewBillPage() {
         createdByUid: session.uid,
         createdByRole: session.role,
       })
+
+      // Adjust customer balance in local memory cache immediately
+      adjustCustomerBalanceInCache(customer.mobile, bill.dueAmountPaise, bill.netPayableAmountPaise)
 
       // Clean up the draft if this bill was resumed or auto-saved
       if (activeDraftIdRef.current) {

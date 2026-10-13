@@ -29,7 +29,7 @@ export function ThermalBillLayout({
       <hr className="my-1 border-dashed border-black" />
 
       {data.items.map((item, i) => (
-        <div key={i} className="mb-0.5">
+        <div key={`thermal-item-${item.name}-${i}`} className="mb-0.5">
           <div className="flex justify-between">
             <span>{item.name}</span>
             <span>{formatPaiseAsRupees(item.discountedAmountPaise)}</span>

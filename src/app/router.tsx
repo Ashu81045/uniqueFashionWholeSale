@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../stores/authStore'
 import { Spinner } from '../components/ui/Spinner'
 import { AppShell } from '../components/layout/AppShell'
@@ -17,9 +17,17 @@ import { ProfilePage } from '../features/profile/ProfilePage'
 import { DayClosePage } from '../features/dayClose/DayClosePage'
 
 function RequireAuth({ children }: { children: ReactNode }) {
+  const location = useLocation()
   const status = useAuthStore((s) => s.status)
   const session = useAuthStore((s) => s.session)
 
+  // If a session is already cached in localStorage, allow access immediately
+  // while Firebase Auth validates in the background. This prevents redirecting to '/' on reload.
+  if (session) {
+    return <>{children}</>
+  }
+
+  // If no session exists yet and auth is still initializing, show spinner
   if (status !== 'ready') {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -27,8 +35,9 @@ function RequireAuth({ children }: { children: ReactNode }) {
       </div>
     )
   }
-  if (!session) return <Navigate to="/login" replace />
-  return <>{children}</>
+
+  // Unauthenticated: redirect to login preserving the requested path in state
+  return <Navigate to="/login" state={{ from: location }} replace />
 }
 
 /** Nested inside RequireAuth — assumes a session already exists, only checks role. */

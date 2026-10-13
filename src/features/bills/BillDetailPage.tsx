@@ -3,9 +3,12 @@ import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
   BookOpen,
+  CheckCircle2,
   Download,
+  Edit3,
   Printer,
   Share2,
+  Trash2,
   XCircle,
 } from 'lucide-react'
 import { useT } from '../../i18n/I18nContext'
@@ -25,6 +28,7 @@ import { useBusinessSettings } from '../../hooks/useBusinessSettings'
 import { useAuthStore } from '../../stores/authStore'
 import { fetchBillById } from './billsQuery'
 import { billToPreviewData } from './billToPreviewData'
+import { BillEditModal } from './components/BillEditModal'
 import type { Bill, PaymentStatus } from '../../types/bill'
 
 const statusTone: Record<PaymentStatus, 'green' | 'amber' | 'red'> = {
@@ -37,6 +41,8 @@ export function BillDetailPage() {
   const t = useT()
   const { billId } = useParams<{ billId: string }>()
   const session = useAuthStore((s) => s.session)
+  const isAdmin = session?.role === 'admin'
+
   const [bill, setBill] = useState<Bill | null>(null)
   const [loading, setLoading] = useState(true)
   const { activeFormat, printAs } = usePrintFormat()
@@ -44,6 +50,8 @@ export function BillDetailPage() {
   const [sharing, setSharing] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const [cancelling, setCancelling] = useState(false)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
 
   function load() {
     if (!billId) return
@@ -96,7 +104,6 @@ export function BillDetailPage() {
     try {
       await shareBillToWhatsapp(previewData)
     } catch (err) {
-      // AbortError happens when the user just closes the native share sheet — not a failure.
       if (!(err instanceof Error) || err.name !== 'AbortError') {
         console.error(err)
       }
@@ -107,11 +114,18 @@ export function BillDetailPage() {
 
   async function handleCancelBill() {
     if (!bill || !session) return
+    if (!isAdmin) {
+      alert('Sirf Admin hi bill delete ya cancel kar sakte hain (Only admin can delete or cancel bills).')
+      return
+    }
     if (!window.confirm(`${t('bill.cancelBill')} #${bill.billNo}?`)) return
     setCancelling(true)
     try {
-      await cancelBillTransaction(bill.id, session.uid)
+      await cancelBillTransaction(bill.id, session.uid, session.role)
+      setNotice(`Bill #${bill.billNo} radd kar diya gaya hai (Bill cancelled).`)
       load()
+    } catch (err: any) {
+      alert(err?.message || 'Bill cancel karne me error aaya.')
     } finally {
       setCancelling(false)
     }
@@ -127,6 +141,13 @@ export function BillDetailPage() {
           <ArrowLeft size={14} />
           {t('nav.bills')}
         </Link>
+
+        {notice && (
+          <div className="flex animate-fade-in items-center gap-2 rounded-xl bg-blue-950/60 border border-blue-400/40 p-3.5 text-xs sm:text-sm font-semibold text-blue-200">
+            <CheckCircle2 size={16} className="text-blue-400 shrink-0" />
+            <span>{notice}</span>
+          </div>
+        )}
 
         <div className="flex items-center justify-between">
           <h1 className="text-lg font-semibold text-slate-900">
@@ -168,16 +189,46 @@ export function BillDetailPage() {
             {sharing ? <Spinner tone="dark" /> : <Share2 size={15} />}
             {t('common.share')}
           </Button>
-          {bill.status === 'active' && (
-            <RoleGate roles={['admin']}>
-              <Button variant="danger" onClick={handleCancelBill} disabled={cancelling}>
-                {cancelling ? <Spinner tone="white" /> : <XCircle size={15} />}
-                {t('bill.cancelBill')}
+
+          {/* ADMIN ONLY ACTIONS: Edit and Cancel/Delete Bill */}
+          {bill.status === 'active' && isAdmin && (
+            <>
+              <Button
+                variant="secondary"
+                onClick={() => setShowEditModal(true)}
+                className="flex items-center gap-1.5 font-bold border-blue-500/40 text-blue-400 hover:bg-blue-950/40"
+              >
+                <Edit3 size={15} />
+                <span>Bill Sudharein (Edit Bill)</span>
               </Button>
-            </RoleGate>
+
+              <Button
+                variant="danger"
+                onClick={handleCancelBill}
+                disabled={cancelling}
+                className="flex items-center gap-1.5 font-bold"
+              >
+                {cancelling ? <Spinner tone="white" /> : <XCircle size={15} />}
+                <span>{t('bill.cancelBill')}</span>
+              </Button>
+            </>
           )}
         </Card>
       </div>
+
+      {/* Admin Edit Modal */}
+      {showEditModal && bill && isAdmin && (
+        <BillEditModal
+          bill={bill}
+          onClose={() => setShowEditModal(false)}
+          onUpdated={(updated) => {
+            setBill(updated)
+            setShowEditModal(false)
+            setNotice(`Bill #${updated.billNo} safaltapoorvak update ho gaya (Bill updated successfully).`)
+            setTimeout(() => setNotice(null), 4000)
+          }}
+        />
+      )}
 
       {/* PrintRoot is now only reached by the thermal58/thermal80 buttons —
           the A4 button prints via printA4Bill (native PDF print) instead. */}

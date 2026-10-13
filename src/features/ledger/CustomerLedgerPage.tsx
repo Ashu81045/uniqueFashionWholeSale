@@ -10,6 +10,7 @@ import { Input } from '../../components/ui/Input'
 import { formatPaiseAsRupees, rupeesToPaise } from '../../lib/billing/formatCurrency'
 import { formatDisplayDate, toDateKey } from '../../lib/utils/date'
 import { getCustomerByMobile } from '../customers/customerService'
+import { adjustCustomerBalanceInCache } from '../customers/customerCache'
 import { fetchCustomerLedger, recordPayment, type LedgerRow } from './ledgerService'
 import { LedgerTable } from './components/LedgerTable'
 import { DateRangeFilter, type PeriodPreset } from '../../components/ui/DateRangeFilter'
@@ -65,6 +66,7 @@ export function CustomerLedgerPage() {
     setSaving(true)
     try {
       await recordPayment(mobile, amountPaise, mode, note, session.uid, session.role)
+      adjustCustomerBalanceInCache(mobile, -amountPaise, 0)
       setAmount('')
       setNote('')
       await load()

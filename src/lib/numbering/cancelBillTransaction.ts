@@ -20,7 +20,14 @@ import { aggregateCollectedByMode } from '../billing/paymentAggregation'
  * (status: 'cancelled'), never removed. Product-suggestion counts are NOT
  * reversed (best-effort/approximate by design — see productSuggestion.ts).
  */
-export async function cancelBillTransaction(billId: string, cancelledByUid: string): Promise<void> {
+export async function cancelBillTransaction(
+  billId: string,
+  cancelledByUid: string,
+  userRole?: string,
+): Promise<void> {
+  if (userRole && userRole !== 'admin') {
+    throw new Error('Anumati nahi hai (Unauthorized): Sirf Admin hi bill delete ya cancel kar sakte hain.')
+  }
   const billRef = billDocRef(billId)
 
   await runTransaction(db, async (tx) => {

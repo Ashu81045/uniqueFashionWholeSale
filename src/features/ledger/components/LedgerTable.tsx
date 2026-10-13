@@ -25,7 +25,7 @@ export function LedgerTable({ rows, openingBalancePaise }: { rows: LedgerRow[]; 
           {rows.map((row, i) => {
             running += row.debitPaise - row.creditPaise
             return (
-              <tr key={i} className="border-b border-slate-200 transition-colors hover:bg-slate-50">
+              <tr key={`ledger-${row.billNo ?? 'entry'}-${row.date.getTime()}-${i}`} className="border-b border-slate-200 transition-colors hover:bg-slate-50">
                 <td className="px-3 py-2.5 text-slate-600">{formatDisplayDate(row.date)}</td>
                 <td className="px-3 py-2.5 text-slate-600">{row.billNo ?? '—'}</td>
                 <td className="px-3 py-2.5 text-right text-red-400">

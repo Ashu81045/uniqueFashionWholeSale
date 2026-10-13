@@ -87,7 +87,7 @@ export function PaymentModeForm({
       {paymentStatus !== 'credit' && (
         <div className="flex flex-col gap-2">
           {paymentModes.map((split, i) => (
-            <div key={i} className="flex animate-fade-in items-center gap-2">
+            <div key={`split-${split.mode}-${i}`} className="flex animate-fade-in items-center gap-2">
               <select
                 value={split.mode}
                 onChange={(e) => updateSplit(i, { mode: e.target.value as PaymentMode })}
