@@ -65,7 +65,7 @@ export function CustomerLedgerPage() {
     if (amountPaise <= 0) return
     setSaving(true)
     try {
-      await recordPayment(mobile, amountPaise, mode, note, session.uid, session.role)
+      await recordPayment(mobile, amountPaise, mode, note, session.uid, session.role, customer?.name)
       adjustCustomerBalanceInCache(mobile, -amountPaise, 0)
       setAmount('')
       setNote('')
@@ -219,9 +219,10 @@ export function CustomerLedgerPage() {
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           <Input
             label={t('bill.paymentAmount')}
-            type="number"
+            type="text"
+            inputMode="decimal"
             value={amount}
-            onChange={(e) => setAmount(e.target.value)}
+            onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))}
             placeholder="0"
           />
           <div>

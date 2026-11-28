@@ -132,11 +132,15 @@ export async function updateBillTransaction(input: UpdateBillInput): Promise<Bil
     // 5. Adjust Global Stats
     if (globalStatsSnap.exists()) {
       tx.update(globalStatsRef, {
-        totalSalesPaise: increment(netPayableDelta),
-        totalCollectedPaise: increment(
-          cashDelta + upiDelta + bankDelta + otherDelta,
-        ),
-        totalCreditDuePaise: increment(dueAmountDelta),
+        totalOutstandingPaise: increment(dueAmountDelta),
+        totalRevenuePaise: increment(netPayableDelta),
+        lastUpdatedAt: serverTimestamp(),
+      })
+    } else {
+      tx.set(globalStatsRef, {
+        totalOutstandingPaise: dueAmountDelta,
+        totalRevenuePaise: netPayableDelta,
+        lastUpdatedAt: serverTimestamp(),
       })
     }
 

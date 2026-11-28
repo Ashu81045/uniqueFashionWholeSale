@@ -14,4 +14,6 @@ export interface CustomerPayment {
   createdByRole: UserRole
   /** Only populated when read via a collectionGroup('payments') query (parent doc id). */
   customerMobile?: string
+  customerName?: string
+  customerId?: string
 }

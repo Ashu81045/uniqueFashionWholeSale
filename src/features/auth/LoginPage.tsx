@@ -20,8 +20,8 @@ export function LoginPage() {
       <div className="pointer-events-none absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-blue-400/25 blur-3xl" />
 
       <div className="relative flex animate-slide-up flex-col items-center gap-3 text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-400 to-blue-600 text-xl font-bold text-slate-50 shadow-lg shadow-black/40">
-          UF
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-400 to-blue-600 text-lg font-bold text-slate-50 shadow-lg shadow-black/40">
+          UFW
         </span>
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">{t('app.name')}</h1>

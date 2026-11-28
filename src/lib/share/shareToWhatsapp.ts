@@ -5,7 +5,7 @@ import { getCachedBusinessSettings } from '../../hooks/useBusinessSettings'
 import type { BillPreviewData } from '../../features/billing/components/BillPreview'
 
 const INDIA_COUNTRY_CODE = '91'
-const DEFAULT_BUSINESS_NAME = 'Unique Fashions Wholesale'
+const DEFAULT_BUSINESS_NAME = 'Unique Fashion Wholesale'
 
 function billSummaryText(data: BillPreviewData, businessName: string): string {
   const billLabel = data.billNo === 'draft' ? '' : `Bill #${data.billNo} | `

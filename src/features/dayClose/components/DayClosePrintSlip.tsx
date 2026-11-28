@@ -11,7 +11,7 @@ export function DayClosePrintSlip({ closure }: { closure: DayClosure }) {
   return (
     <div className="bg-white p-6 text-slate-900 font-mono text-xs max-w-md mx-auto border border-slate-300 rounded-lg shadow-sm print:border-none print:shadow-none print:max-w-full print:p-0">
       <div className="text-center border-b-2 border-slate-900 pb-3 mb-3">
-        <h1 className="text-base font-bold uppercase tracking-wider">Unique Fashions Wholesale</h1>
+        <h1 className="text-base font-bold uppercase tracking-wider">Unique Fashion Wholesale</h1>
         <p className="text-[11px] text-slate-800 font-sans font-semibold">
           Rozana Gulla Hisaab & Day Close Parchi (Daily Closure Slip)
         </p>

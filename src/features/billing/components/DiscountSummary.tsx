@@ -39,11 +39,11 @@ export function DiscountSummary({
           {t('bill.overallDiscountPct')}
         </span>
         <input
-          type="number"
-          min={0}
-          max={100}
+          type="text"
+          inputMode="decimal"
+          onWheel={(e) => e.currentTarget.blur()}
           value={numberInputValue(overallDiscountPct)}
-          onChange={(e) => onOverallDiscountChange(parseNumberInput(e.target.value))}
+          onChange={(e) => onOverallDiscountChange(Math.min(100, Math.max(0, parseNumberInput(e.target.value))))}
           className="min-h-9 w-20 rounded-md border border-slate-300 px-2 py-1 text-right text-sm transition-shadow focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
         />
       </label>
@@ -58,8 +58,9 @@ export function DiscountSummary({
           <div className="flex items-center gap-1.5">
             <span className="text-xs text-slate-400">₹</span>
             <input
-              type="number"
-              step="1"
+              type="text"
+              inputMode="decimal"
+              onWheel={(e) => e.currentTarget.blur()}
               value={numberInputValue(paiseToRupees(roundOffPaise))}
               onChange={(e) => onRoundOffChange(rupeesToPaise(parseNumberInput(e.target.value)))}
               placeholder="0"

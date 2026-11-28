@@ -1,6 +1,7 @@
 import { calculateBill, type BillLineItemInput } from '../../lib/billing/calculateBill'
 import { createBillTransaction } from '../../lib/numbering/createBillTransaction'
 import { upsertProductSuggestions } from '../../lib/products/upsertProductSuggestions'
+import { cacheSingleBill } from '../bills/billsLocalCache'
 import type { Bill, BillPaymentModeSplit, PaymentStatus } from '../../types/bill'
 import type { UserRole } from '../../types/user'
 
@@ -41,6 +42,9 @@ export async function saveBill(input: SaveBillInput): Promise<Bill> {
       discountedAmountPaise: item.discountedAmountPaise,
     })),
   ).catch(() => {})
+
+  // Cache locally so accountant or current device has instant offline access
+  cacheSingleBill(bill)
 
   return bill
 }

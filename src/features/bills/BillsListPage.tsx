@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  AlertCircle,
+  Check,
   ChevronRight,
   Clock,
   Coins,
+  Copy,
   FileClock,
   Inbox,
   Receipt,
@@ -11,6 +14,7 @@ import {
   Search,
   TrendingUp,
 } from 'lucide-react'
+import { useAuthStore } from '../../stores/authStore'
 import { useT } from '../../i18n/I18nContext'
 import { useBillsList } from '../../hooks/useBillsList'
 import { useDraftBills } from '../../hooks/useDraftBills'
@@ -38,7 +42,8 @@ function getBillDateKey(bill: Bill): string {
 
 export function BillsListPage() {
   const t = useT()
-  const { bills, loading, hasMore, loadMore, refresh } = useBillsList()
+  const session = useAuthStore((s) => s.session)
+  const { bills, loading, hasMore, loadMore, refresh, error } = useBillsList()
   const { draftCount } = useDraftBills()
 
   // Filter states
@@ -47,6 +52,7 @@ export function BillsListPage() {
   const [preset, setPreset] = useState<PeriodPreset>('all')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | PaymentStatus>('all')
+  const [copied, setCopied] = useState(false)
 
   // Filtered bills
   const filteredBills = useMemo(() => {
@@ -237,12 +243,83 @@ export function BillsListPage() {
         </Link>
       )}
 
+      {/* Error state if bills failed to load */}
+      {error && bills.length === 0 && (
+        <Card className="flex flex-col items-center gap-3 p-6 text-center border-amber-500/40 bg-amber-950/20">
+          <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
+            <AlertCircle size={18} />
+            <span>
+              {session?.role === 'accountant'
+                ? 'Firestore Security Rules: Accountant Access'
+                : 'Firestore Security Rules Check'}
+            </span>
+          </div>
+          <p className="text-xs text-slate-300 max-w-lg leading-relaxed">
+            Accountant role ko bills dekhne ki anumati (Read Access) dene ke liye Firebase Console me rules update karein:
+          </p>
+          <div className="relative bg-slate-950 p-3.5 rounded-lg text-left text-xs font-mono text-slate-300 max-w-md w-full border border-slate-700">
+            <button
+              type="button"
+              onClick={() => {
+                const ruleText = `match /bills/{billId} {\n  allow read: if request.auth != null;\n  allow create: if request.auth != null && request.resource.data.status == 'active';\n  allow update: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' && resource.data.status == 'active';\n  allow delete: if false;\n}`
+                navigator.clipboard.writeText(ruleText)
+                setCopied(true)
+                setTimeout(() => setCopied(false), 2500)
+              }}
+              className="absolute top-2 right-2 flex items-center gap-1 rounded bg-slate-800 hover:bg-slate-700 px-2 py-1 text-[11px] font-sans font-semibold text-slate-200 transition-colors"
+            >
+              {copied ? (
+                <>
+                  <Check size={12} className="text-emerald-400" />
+                  <span className="text-emerald-400">Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy size={12} />
+                  <span>Copy Rule</span>
+                </>
+              )}
+            </button>
+            <span className="text-slate-500">// Firebase Console -&gt; Firestore Database -&gt; Rules</span>
+            <br />
+            match /bills/{'{billId}'} {'{'}
+            <br />
+            &nbsp;&nbsp;<span className="text-green-400 font-bold">allow read: if request.auth != null;</span>
+            <br />
+            &nbsp;&nbsp;allow create: if request.auth != null &amp;&amp; request.resource.data.status == &apos;active&apos;;
+            <br />
+            &nbsp;&nbsp;allow update: if request.auth != null &amp;&amp; get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == &apos;admin&apos;;
+            <br />
+            &nbsp;&nbsp;allow delete: if false;
+            <br />
+            {'}'}
+          </div>
+          <p className="text-[11px] text-slate-400">
+            Rule paste karke <strong>&ldquo;Publish&rdquo;</strong> par click karein, phir &ldquo;Check Again&rdquo; dabayein.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-1">
+            <a
+              href="https://console.firebase.google.com/project/uniquefashion-3500b/firestore/rules"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors shadow-sm"
+            >
+              Open Firebase Console Rules
+            </a>
+            <Button variant="secondary" onClick={refresh} className="text-xs font-semibold">
+              <RefreshCw size={14} className="mr-1.5" />
+              Check Again (Retry)
+            </Button>
+          </div>
+        </Card>
+      )}
+
       {/* Bills List / Table */}
       {loading && bills.length === 0 ? (
         <div className="flex justify-center py-12">
           <Spinner />
         </div>
-      ) : filteredBills.length === 0 ? (
+      ) : filteredBills.length === 0 && !error ? (
         <Card className="flex flex-col items-center gap-2 py-12 text-center">
           <Inbox size={28} className="text-slate-400" />
           <p className="text-sm font-semibold text-slate-300">

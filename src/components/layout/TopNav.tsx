@@ -16,8 +16,8 @@ export function TopNav() {
     <header className="no-print sticky top-0 z-10 hidden border-b border-slate-200 bg-slate-50/90 backdrop-blur-sm md:block">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-400 to-blue-600 text-sm font-bold text-slate-50 shadow-sm shadow-black/30">
-            UF
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-400 to-blue-600 text-xs font-bold text-slate-50 shadow-sm shadow-black/30">
+            UFW
           </span>
           <span className="text-base font-semibold text-slate-900">{t('app.name')}</span>
         </div>

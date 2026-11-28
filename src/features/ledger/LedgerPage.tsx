@@ -171,10 +171,18 @@ export function LedgerPage() {
                   {entry.type === 'bill' ? <ReceiptText size={16} /> : <HandCoins size={16} />}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-slate-900">
-                    {entry.customerName || entry.customerMobile || '—'}
-                  </p>
-                  <p className="text-xs text-slate-400">
+                  <div className="flex items-center gap-1.5">
+                    <p className="truncate text-sm font-bold text-slate-900">
+                      {entry.customerName || (entry.customerMobile ? `Grahak (${entry.customerMobile})` : 'Grahak')}
+                    </p>
+                    {entry.type === 'payment' && (
+                      <span className="rounded-md bg-green-950/60 px-1.5 py-0.5 text-[10px] font-bold text-green-400 border border-green-500/30 shrink-0">
+                        Jama / Received
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    {entry.customerMobile ? `${entry.customerMobile} · ` : ''}
                     {formatDisplayDate(entry.date)}
                     {entry.billNo != null && ` · Bill #${entry.billNo}`}
                     {entry.mode && ` · ${t(`bill.paymentMode.${entry.mode}`)}`}

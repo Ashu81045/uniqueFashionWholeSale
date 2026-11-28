@@ -54,7 +54,7 @@ export function CollectionsPage() {
     if (amountPaise <= 0) return
     setSaving(true)
     try {
-      await recordPayment(customer.mobile, amountPaise, mode, note, session.uid, session.role)
+      await recordPayment(customer.mobile, amountPaise, mode, note, session.uid, session.role, customer.name)
       setCustomer(null)
       setAmount('')
       setNote('')
@@ -84,10 +84,10 @@ export function CollectionsPage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Input
                 label={t('ledger.recordPayment')}
-                type="number"
-                min={0}
+                type="text"
+                inputMode="decimal"
                 value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))}
                 placeholder="0"
               />
               <label className="flex flex-col gap-1 text-sm">
@@ -171,8 +171,11 @@ export function CollectionsPage() {
                 <HandCoins size={16} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-slate-900">{p.customerMobile ?? '—'}</p>
-                <p className="text-xs text-slate-500">
+                <p className="truncate font-semibold text-slate-900">
+                  {p.customerName || p.customerMobile || '—'}
+                </p>
+                <p className="text-xs text-slate-400">
+                  {p.customerName && p.customerMobile ? `${p.customerMobile} · ` : ''}
                   {formatDisplayDate(p.createdAt?.toDate?.() ?? new Date())} · {t(`bill.paymentMode.${p.mode}`)}
                 </p>
               </div>

@@ -1,13 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   AlertCircle,
   CheckCircle2,
   Edit3,
-  Percent,
-  Plus,
-  Receipt,
-  Trash2,
-  X,
 } from 'lucide-react'
 import { useT } from '../../../i18n/I18nContext'
 import { Modal } from '../../../components/ui/Modal'
@@ -20,6 +15,8 @@ import { calculateBill, type BillLineItemInput } from '../../../lib/billing/calc
 import { updateBillTransaction } from '../../../lib/numbering/updateBillTransaction'
 import { formatPaiseAsRupees } from '../../../lib/billing/formatCurrency'
 import { useAuthStore } from '../../../stores/authStore'
+import { cacheSingleBill } from '../billsLocalCache'
+import { adjustCustomerBalanceInCache } from '../../customers/customerCache'
 import type { Bill, BillPaymentModeSplit, PaymentStatus } from '../../../types/bill'
 
 export function BillEditModal({
@@ -61,14 +58,30 @@ export function BillEditModal({
 
   // Real-time calculation
   const calculation = calculateBill(items, overallDiscountPct, roundOffPaise)
+
+  // Keep single-mode "paid in full" split synced when items/discounts change
+  useEffect(() => {
+    if (paymentStatus === 'paid') {
+      setPaymentModes((modes) => {
+        if (modes.length === 1 && modes[0].amountPaise !== calculation.netPayableAmountPaise) {
+          return [{ ...modes[0], amountPaise: calculation.netPayableAmountPaise }]
+        }
+        if (modes.length === 0) {
+          return [{ mode: 'cash', amountPaise: calculation.netPayableAmountPaise }]
+        }
+        return modes
+      })
+    }
+  }, [calculation.netPayableAmountPaise, paymentStatus])
+
+  const effectivePaymentModes = paymentStatus === 'credit' ? [] : paymentModes
   const amountPaidPaise =
     paymentStatus === 'credit'
       ? 0
-      : paymentModes.reduce((sum, m) => sum + m.amountPaise, 0)
+      : effectivePaymentModes.reduce((sum, m) => sum + m.amountPaise, 0)
   const dueAmountPaise = Math.max(0, calculation.netPayableAmountPaise - amountPaidPaise)
 
   const netDiffPaise = calculation.netPayableAmountPaise - bill.netPayableAmountPaise
-  const dueDiffPaise = dueAmountPaise - bill.dueAmountPaise
 
   async function handleSave() {
     if (!session || session.role !== 'admin') {
@@ -77,24 +90,39 @@ export function BillEditModal({
     }
 
     // Validation
-    const validItems = items.filter((i) => i.name.trim() && i.ratePaise > 0)
+    const validItems = items
+      .filter((i) => i.name.trim() && i.ratePaise > 0)
+      .map((i) => ({ ...i, qty: !i.qty || i.qty <= 0 ? 1 : i.qty }))
     if (validItems.length === 0) {
       setError('Kam se kam ek valid item rate ke sath hona chahiye (At least 1 item with rate required).')
       return
     }
+
+    const finalCalculation = calculateBill(validItems, overallDiscountPct, roundOffPaise)
+    const finalPaymentModes = paymentStatus === 'credit' ? [] : paymentModes
+    const finalPaidPaise =
+      paymentStatus === 'credit'
+        ? 0
+        : finalPaymentModes.reduce((sum, m) => sum + m.amountPaise, 0)
 
     setSaving(true)
     setError(null)
     try {
       const updated = await updateBillTransaction({
         billId: bill.id,
-        calculation,
+        calculation: finalCalculation,
         paymentStatus,
-        amountPaidPaise,
-        paymentModes,
+        amountPaidPaise: finalPaidPaise,
+        paymentModes: finalPaymentModes,
         updatedByUid: session.uid,
         updatedByRole: session.role,
       })
+      cacheSingleBill(updated)
+      adjustCustomerBalanceInCache(
+        bill.customerMobile,
+        updated.dueAmountPaise - bill.dueAmountPaise,
+        updated.netPayableAmountPaise - bill.netPayableAmountPaise,
+      )
       onUpdated(updated)
     } catch (err: any) {
       console.error('Failed to update bill:', err)

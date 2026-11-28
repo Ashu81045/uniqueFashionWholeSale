@@ -105,12 +105,12 @@ export function buildA4BillHtml(
   .meta-table { width: 100%; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 16px; font-size: 14px; font-weight: bold; }
   .meta-table td.right { text-align: right; }
 
-  /* 2. Customer row: Name / Number / Address — bordered columns */
-  .customer-table { width: 100%; border: 2px solid #000; margin-bottom: 24px; font-size: 14px; }
-  .customer-table td { padding: 8px; border-right: 2px solid #000; vertical-align: top; width: 33.33%; }
+  /* 2. Customer row: Name / Number — bordered columns */
+  .customer-table { width: 100%; border: 2px solid #000; margin-bottom: 20px; font-size: 14px; }
+  .customer-table td { padding: 10px 14px; border-right: 2px solid #000; vertical-align: middle; }
   .customer-table td:last-child { border-right: none; }
-  .customer-table .label { font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 4px; color: #000; }
-  .customer-table .value { font-size: 16px; font-weight: bold; margin: 0; color: #000; }
+  .customer-table .label { font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 4px; color: #333; }
+  .customer-table .value { font-size: 18px; font-weight: 800; margin: 0; color: #000; }
 
   /* 3 & 4. Bigger/bolder fonts + full row & column grid lines. Very tight (3px)
      padding and 12px type so a long item list still fits as many rows per page
@@ -147,7 +147,7 @@ export function buildA4BillHtml(
 <body>
   <div class="brand">
     <p class="business-name">${escapeHtml(settings?.businessName || labels.appName)}</p>
-    <p class="business-address">${escapeHtml(settings?.address || 'Wholesale Garments')}</p>
+    ${settings?.address ? `<p class="business-address">${escapeHtml(settings.address)}</p>` : ''}
     ${contactLine ? `<p class="business-contact">${contactLine}</p>` : ''}
   </div>
 
@@ -157,17 +157,13 @@ export function buildA4BillHtml(
   </tr></table>
 
   <table class="customer-table"><tr>
-    <td>
-      <p class="label">${escapeHtml(labels.customer)}</p>
+    <td style="width: 60%;">
+      <p class="label">${escapeHtml(labels.customer)} (M/S)</p>
       <p class="value">${escapeHtml(data.customerName)}</p>
     </td>
-    <td>
-      <p class="label">Number</p>
+    <td style="width: 40%;">
+      <p class="label">Mobile Number</p>
       <p class="value">${escapeHtml(data.customerMobile)}</p>
-    </td>
-    <td>
-      <p class="label">Address</p>
-      <p class="value">${data.customerAddress ? escapeHtml(data.customerAddress) : '—'}</p>
     </td>
   </tr></table>
 

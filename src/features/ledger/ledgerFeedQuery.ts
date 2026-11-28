@@ -1,5 +1,6 @@
 import { fetchBillsPage } from '../bills/billsQuery'
 import { fetchAllPayments } from '../collections/collectionsQuery'
+import { getCachedCustomerByMobile } from '../customers/customerCache'
 import type { PaymentMode } from '../../types/payment'
 import type { UserRole } from '../../types/user'
 
@@ -41,6 +42,10 @@ export async function fetchRecentLedgerFeed(
     key: `payment-${payment.id}`,
     type: 'payment',
     customerMobile: payment.customerMobile ?? '',
+    customerName:
+      payment.customerName ||
+      (payment.customerMobile ? getCachedCustomerByMobile(payment.customerMobile)?.name : '') ||
+      '',
     amountPaise: payment.amountPaise,
     mode: payment.mode,
     date: payment.createdAt?.toDate?.() ?? new Date(),

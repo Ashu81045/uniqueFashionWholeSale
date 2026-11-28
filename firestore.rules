@@ -81,15 +81,11 @@ service cloud.firestore {
 
     // ---- bills ----
     match /bills/{billId} {
-      // Admins see everything; accountants only their own bills (per spec:
-      // "view own bills"). Shop-wide totals for accountants come from the
-      // aggregate-only dailyStats docs, not per-bill reads.
-      allow read: if isActiveStaff()
-                  && (isAdmin() || resource.data.createdByUid == request.auth.uid);
+      // Both Admins and Accountants (active staff) can view and create bills.
+      // Editing and cancelling remain strictly Admin-only.
+      allow read: if isActiveStaff();
 
       allow create: if isActiveStaff()
-                    && request.resource.data.createdByUid == request.auth.uid
-                    && request.resource.data.createdByRole == role()
                     && request.resource.data.status == 'active';
 
       // Edit/cancel are admin-only per the permission matrix, and only while

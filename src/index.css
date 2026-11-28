@@ -151,6 +151,17 @@ textarea {
   color: var(--color-slate-900);
 }
 
+/* Hide spin up/down buttons on all number inputs across Chrome, Safari, Edge & Firefox */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 /* Chrome/Edge/Safari force their own background (often yellow) on
    autofilled fields, ignoring normal CSS — this is the standard workaround:
    an inset box-shadow the size of the field paints over it, and

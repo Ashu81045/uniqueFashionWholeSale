@@ -100,8 +100,9 @@ export function PaymentModeForm({
                 ))}
               </select>
               <input
-                type="number"
-                min={0}
+                type="text"
+                inputMode="decimal"
+                onWheel={(e) => e.currentTarget.blur()}
                 value={numberInputValue(paiseToRupees(split.amountPaise))}
                 onChange={(e) => updateSplit(i, { amountPaise: rupeesToPaise(parseNumberInput(e.target.value)) })}
                 className="min-h-9 w-24 rounded-md border border-slate-300 px-2 py-1.5 text-right text-sm transition-shadow focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"

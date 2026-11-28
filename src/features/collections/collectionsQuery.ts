@@ -17,9 +17,35 @@ function toMillis(payment: CustomerPayment): number {
  * switch back to a server-side orderBy backed by a deployed collection-group
  * index (see firestore.indexes.json) plus real cursor pagination.
  */
+import { getCachedCustomers, normalizeMobile } from '../customers/customerCache'
+
 export async function fetchAllPayments(): Promise<CustomerPayment[]> {
-  const snap = await getDocs(paymentsCollectionGroup())
-  return snap.docs.map((d) => d.data()).sort((a, b) => toMillis(b) - toMillis(a))
+  const [snap, customers] = await Promise.all([
+    getDocs(paymentsCollectionGroup()),
+    getCachedCustomers(),
+  ])
+
+  const nameByMobile = new Map<string, string>()
+  for (const c of customers) {
+    if (c.mobile) {
+      nameByMobile.set(normalizeMobile(c.mobile), c.name)
+    }
+  }
+
+  return snap.docs
+    .map((d) => {
+      const data = d.data()
+      const parentMobile = d.ref.parent.parent?.id || ''
+      const mobile = data.customerMobile || parentMobile
+      const norm = normalizeMobile(mobile)
+      const resolvedName = data.customerName || nameByMobile.get(norm) || ''
+      return {
+        ...data,
+        customerMobile: mobile,
+        customerName: resolvedName,
+      }
+    })
+    .sort((a, b) => toMillis(b) - toMillis(a))
 }
 
 /** Every payment recorded since `sinceDate`, across all customers, newest first. */

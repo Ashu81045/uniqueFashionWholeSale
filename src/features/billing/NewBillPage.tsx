@@ -75,7 +75,9 @@ export function NewBillPage() {
     }
   }, [calculation.netPayableAmountPaise, paymentStatus])
 
-  const validItems = items.filter((i) => i.name.trim() && i.qty > 0 && i.ratePaise > 0)
+  const validItems = items
+    .filter((i) => i.name.trim() && i.ratePaise > 0)
+    .map((i) => ({ ...i, qty: !i.qty || i.qty <= 0 ? 1 : i.qty }))
   const canFinalize = Boolean(customer && validItems.length > 0 && session && !saving)
   const canDraft = Boolean((customer || validItems.length > 0) && !saving)
 

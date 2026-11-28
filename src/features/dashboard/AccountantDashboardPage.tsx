@@ -128,7 +128,12 @@ export function AccountantDashboardPage() {
             otherPaise={summary.otherCollectedPaise}
           />
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <NavTile
+              to="/bills"
+              label={t('nav.bills')}
+              icon={Receipt}
+            />
             <NavTile
               to={`/day-close${isSingleDay ? `/${startDate}` : ''}`}
               label="Gulla Hisaab & Day Close"

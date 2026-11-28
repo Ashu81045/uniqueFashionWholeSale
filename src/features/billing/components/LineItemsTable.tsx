@@ -74,8 +74,10 @@ export function LineItemsTable({
               <label className="flex flex-col gap-1 text-[11px] text-slate-500">
                 {t('bill.rate')}
                 <input
-                  type="number"
-                  min={0}
+                  type="text"
+                  inputMode="decimal"
+                  onWheel={(e) => e.currentTarget.blur()}
+                  onFocus={(e) => e.target.select()}
                   className={fieldClass}
                   value={numberInputValue(paiseToRupees(item.ratePaise))}
                   onChange={(e) => updateItem(i, { ratePaise: rupeesToPaise(parseNumberInput(e.target.value)) })}
@@ -84,22 +86,34 @@ export function LineItemsTable({
               <label className="flex flex-col gap-1 text-[11px] text-slate-500">
                 {t('bill.qty')}
                 <input
-                  type="number"
-                  min={0}
+                  type="text"
+                  inputMode="numeric"
+                  onWheel={(e) => e.currentTarget.blur()}
+                  onFocus={(e) => e.target.select()}
                   className={fieldClass}
-                  value={numberInputValue(item.qty)}
-                  onChange={(e) => updateItem(i, { qty: parseNumberInput(e.target.value) })}
+                  value={item.qty === 0 ? '' : item.qty}
+                  placeholder="1"
+                  onChange={(e) => {
+                    const clean = e.target.value.replace(/[^\d]/g, '')
+                    updateItem(i, { qty: clean === '' ? 0 : parseInt(clean, 10) })
+                  }}
+                  onBlur={() => {
+                    if (!item.qty || item.qty <= 0) {
+                      updateItem(i, { qty: 1 })
+                    }
+                  }}
                 />
               </label>
               <label className="flex flex-col gap-1 text-[11px] text-slate-500">
                 {t('bill.itemDiscount')}
                 <input
-                  type="number"
-                  min={0}
-                  max={100}
+                  type="text"
+                  inputMode="decimal"
+                  onWheel={(e) => e.currentTarget.blur()}
+                  onFocus={(e) => e.target.select()}
                   className={fieldClass}
                   value={numberInputValue(item.itemDiscountPct)}
-                  onChange={(e) => updateItem(i, { itemDiscountPct: parseNumberInput(e.target.value) })}
+                  onChange={(e) => updateItem(i, { itemDiscountPct: Math.min(100, Math.max(0, parseNumberInput(e.target.value))) })}
                 />
               </label>
             </div>
@@ -123,26 +137,40 @@ export function LineItemsTable({
               placeholder={t('bill.productName')}
             />
             <input
-              type="number"
-              min={0}
+              type="text"
+              inputMode="decimal"
+              onWheel={(e) => e.currentTarget.blur()}
+              onFocus={(e) => e.target.select()}
               className={fieldClass}
               value={numberInputValue(paiseToRupees(item.ratePaise))}
               onChange={(e) => updateItem(i, { ratePaise: rupeesToPaise(parseNumberInput(e.target.value)) })}
             />
             <input
-              type="number"
-              min={0}
+              type="text"
+              inputMode="numeric"
+              onWheel={(e) => e.currentTarget.blur()}
+              onFocus={(e) => e.target.select()}
               className={fieldClass}
-              value={numberInputValue(item.qty)}
-              onChange={(e) => updateItem(i, { qty: parseNumberInput(e.target.value) })}
+              value={item.qty === 0 ? '' : item.qty}
+              placeholder="1"
+              onChange={(e) => {
+                const clean = e.target.value.replace(/[^\d]/g, '')
+                updateItem(i, { qty: clean === '' ? 0 : parseInt(clean, 10) })
+              }}
+              onBlur={() => {
+                if (!item.qty || item.qty <= 0) {
+                  updateItem(i, { qty: 1 })
+                }
+              }}
             />
             <input
-              type="number"
-              min={0}
-              max={100}
+              type="text"
+              inputMode="decimal"
+              onWheel={(e) => e.currentTarget.blur()}
+              onFocus={(e) => e.target.select()}
               className={fieldClass}
               value={numberInputValue(item.itemDiscountPct)}
-              onChange={(e) => updateItem(i, { itemDiscountPct: parseNumberInput(e.target.value) })}
+              onChange={(e) => updateItem(i, { itemDiscountPct: Math.min(100, Math.max(0, parseNumberInput(e.target.value))) })}
             />
             <span className="text-sm font-medium text-slate-700">
               {formatPaiseAsRupees(rowAmountPaise(item))}

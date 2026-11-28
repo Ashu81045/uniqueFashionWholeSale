@@ -10,15 +10,20 @@ export function useBillsList() {
   const [lastDoc, setLastDoc] = useState<QueryDocumentSnapshot<Bill> | null>(null)
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const loadFirstPage = useCallback(async () => {
     if (!session) return
     setLoading(true)
+    setError(null)
     try {
       const page = await fetchBillsPage(session.role, session.uid, null)
       setBills(page.bills)
       setLastDoc(page.lastDoc)
       setHasMore(page.hasMore)
+    } catch (err: any) {
+      console.error('[useBillsList] loadFirstPage error:', err)
+      setError(err?.message || 'Bills fetch karne me dikkat aayi.')
     } finally {
       setLoading(false)
     }
@@ -32,6 +37,8 @@ export function useBillsList() {
       setBills((prev) => [...prev, ...page.bills])
       setLastDoc(page.lastDoc)
       setHasMore(page.hasMore)
+    } catch (err: any) {
+      console.error('[useBillsList] loadMore error:', err)
     } finally {
       setLoading(false)
     }
@@ -39,8 +46,7 @@ export function useBillsList() {
 
   useEffect(() => {
     loadFirstPage()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session?.uid])
+  }, [session?.uid, session?.role, loadFirstPage])
 
-  return { bills, loading, hasMore, loadMore, refresh: loadFirstPage }
+  return { bills, loading, hasMore, loadMore, refresh: loadFirstPage, error }
 }

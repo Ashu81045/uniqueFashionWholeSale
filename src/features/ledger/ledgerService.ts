@@ -77,6 +77,9 @@ export async function fetchCustomerLedger(customerId: string): Promise<LedgerRow
   return [...billRows, ...paymentRows].sort((a, b) => a.date.getTime() - b.date.getTime())
 }
 
+import { getCachedCustomerByMobile } from '../customers/customerCache'
+import { getCustomerByMobile } from '../customers/customerService'
+
 export async function recordPayment(
   customerId: string,
   amountPaise: number,
@@ -84,12 +87,31 @@ export async function recordPayment(
   note: string,
   createdByUid: string,
   createdByRole: UserRole,
+  customerName?: string,
 ): Promise<void> {
+  let resolvedCustomerName = customerName?.trim() || ''
+  if (!resolvedCustomerName) {
+    const cached = getCachedCustomerByMobile(customerId)
+    if (cached?.name) {
+      resolvedCustomerName = cached.name
+    } else {
+      try {
+        const c = await getCustomerByMobile(customerId)
+        if (c?.name) resolvedCustomerName = c.name
+      } catch {
+        // fallback
+      }
+    }
+  }
+
   const batch = writeBatch(db)
   const paymentRef = doc(customerPaymentsCol(customerId))
 
   batch.set(paymentRef, {
     id: paymentRef.id,
+    customerId,
+    customerMobile: customerId,
+    customerName: resolvedCustomerName,
     amountPaise,
     mode,
     note,

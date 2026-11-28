@@ -61,32 +61,27 @@ export function A4BillLayout({ data, settings }: { data: BillPreviewData; settin
         )}
       </div>
 
-      {/* Bill No + Bill Date (6. billing date must be visible) */}
+      {/* Bill No + Bill Date */}
       <div className="mb-4 flex items-center justify-between border-b-2 border-black pb-2 text-base font-bold">
         <p>
           {t('bill.number')}: <span>{data.billNo === 'draft' ? '—' : data.billNo}</span>
         </p>
         <p>
-          Bill Datess: <span>{formatDisplayDate(data.date)}</span>
+          Bill Date: <span>{formatDisplayDate(data.date)}</span>
         </p>
       </div>
 
-      {/* 2. First row: Name, Number, Address — bordered columns */}
-      <div className="mb-6 grid grid-cols-3 divide-x-2 divide-black border-2 border-black text-base">
-        <div className="p-2">
-          <p className="text-xs font-bold uppercase tracking-wide text-[#000000] opacity-100">
-            {t('bill.customer')}
+      {/* 2. Customer row: Name, Mobile Number — clean bordered columns */}
+      <div className="mb-6 grid grid-cols-[1.4fr_1fr] divide-x-2 divide-black border-2 border-black text-base">
+        <div className="p-2.5">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#000000] opacity-100">
+            {t('bill.customer')} (M/S)
           </p>
-          <p className="text-lg font-bold">{data.customerName}</p>
+          <p className="text-xl font-extrabold text-[#000000]">{data.customerName}</p>
         </div>
-        <div className="p-2">
-          <p className="text-xs font-bold uppercase tracking-wide text-[#000000] opacity-100">Number</p>
-          <p className="text-lg font-bold">{data.customerMobile}</p>
-        </div>
-        <div className="p-2">
-          <p className="text-xs font-bold uppercase tracking-wide text-[#000000] opacity-100">Address</p>
-          {/* Manually entered — no existing source field for this yet */}
-          <p className="text-lg font-bold">{data.customerAddress || '—'}</p>
+        <div className="p-2.5">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#000000] opacity-100">Mobile Number</p>
+          <p className="text-xl font-extrabold text-[#000000]">{data.customerMobile}</p>
         </div>
       </div>
 
